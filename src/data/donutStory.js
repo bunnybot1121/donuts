@@ -2,7 +2,7 @@ export const TOTAL_FRAMES = 165;
 
 export function getFrameUrl(index) {
   const frameNumber = String(index + 1).padStart(3, '0');
-  return `/frames/frame_${frameNumber}.png`;
+  return `/frames_webp/frame_${frameNumber}.webp`;
 }
 
 export const CRAFT_CARDS = [

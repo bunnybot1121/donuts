@@ -7,12 +7,6 @@ export function useFramePreloader() {
 
   useEffect(() => {
     let cancelled = false;
-    // 1440x810 decodes ~2x faster than 1080p while staying razor-sharp on laptop screens
-    const targetW = Math.min(
-      1440,
-      Math.round(window.innerWidth * Math.min(window.devicePixelRatio || 1, 1.5))
-    );
-    const targetH = Math.round((targetW * 9) / 16);
 
     const decodeFrame = (index) =>
       new Promise((resolve) => {
@@ -30,15 +24,9 @@ export function useFramePreloader() {
             return;
           }
           try {
-            if (typeof createImageBitmap === 'function') {
-              framesRef.current[index] = await createImageBitmap(img, {
-                resizeWidth: targetW,
-                resizeHeight: targetH,
-                resizeQuality: 'low',
-              });
-            } else {
-              framesRef.current[index] = img;
-            }
+            // Pre-resized 1440x810 WebPs (~32KB/frame): zero runtime resize needed
+            framesRef.current[index] =
+              typeof createImageBitmap === 'function' ? await createImageBitmap(img) : img;
           } catch {
             framesRef.current[index] = img;
           }
@@ -52,8 +40,8 @@ export function useFramePreloader() {
         img.onerror = () => resolve();
       });
 
-    // Pass 1: Keyframe stride (every 4th frame) covers 0% -> 100% immediately
-    // Pass 2: Fill remaining in-between frames silently
+    // Pass 1: Keyframe stride (every 4th frame) covers 0% -> 100% instantly
+    // Pass 2: Fill remaining in-between frames
     const order = [];
     for (let i = 0; i < TOTAL_FRAMES; i += 4) order.push(i);
     for (let i = 1; i < TOTAL_FRAMES; i += 1) {
@@ -65,7 +53,7 @@ export function useFramePreloader() {
       if (cancelled) return;
 
       let cursor = 1;
-      const workerCount = 4;
+      const workerCount = 8;
       const workers = Array.from({ length: workerCount }, async () => {
         while (!cancelled && cursor < order.length) {
           const idx = order[cursor];
