@@ -1,0 +1,39 @@
+:root {
+  /* Core Studio Palette (matched to 3D render studio #ECE4D9 + #F8F1E7) */
+  --color-studio: #ECE4D9;
+  --color-cream: #F8F1E7;
+  --color-cream-soft: #FDF9F4;
+  --color-cream-glass: rgba(248, 241, 231, 0.84);
+  --color-strawberry: #F4A6B8;
+  --color-strawberry-soft: #FCE5EB;
+  --color-strawberry-deep: #B83D5B;
+  --color-mint: #B8E2D2;
+  --color-mint-soft: #E5F5EE;
+  --color-mint-deep: #246852;
+  --color-cocoa: #3B231E;
+  --color-cocoa-muted: #684942;
+  --color-cocoa-soft: rgba(59, 35, 30, 0.08);
+  --color-border: rgba(59, 35, 30, 0.12);
+  --color-border-strong: rgba(59, 35, 30, 0.24);
+
+  /* Typography */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Radii */
+  --radius-card: 1.5rem;
+  --radius-sm: 0.875rem;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-card: 0 20px 50px -16px rgba(59, 35, 30, 0.12), 0 2px 8px rgba(59, 35, 30, 0.04);
+  --shadow-button: 0 10px 24px -8px rgba(59, 35, 30, 0.28);
+  --shadow-drawer: -16px 0 48px rgba(59, 35, 30, 0.16);
+
+  /* Z-index Scale */
+  --z-canvas: 1;
+  --z-overlay: 10;
+  --z-nav: 30;
+  --z-drawer: 50;
+  --z-preloader: 70;
+}
