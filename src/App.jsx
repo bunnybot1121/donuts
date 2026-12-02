@@ -6,6 +6,7 @@ import { DonutCanvas } from './components/DonutCanvas';
 import { FooterSlide } from './components/FooterSlide';
 import { Navbar } from './components/Navbar';
 import { OrderDrawer } from './components/OrderDrawer';
+import { Preloader } from './components/Preloader';
 import { StoryOverlays } from './components/StoryOverlays';
 import { useFramePreloader } from './hooks/useFramePreloader';
 
@@ -18,7 +19,7 @@ function getFlavorId(p) {
 }
 
 export default function App() {
-  const { framesRef, firstFrameReady } = useFramePreloader();
+  const { framesRef, progress: loadProgress, isReady } = useFramePreloader();
   const scrollContainerRef = useRef(null);
   const progressRef = useRef(0);
   const progressBarRef = useRef(null);
@@ -28,13 +29,12 @@ export default function App() {
   const [cartItems, setCartItems] = useState([]);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-  // Sync Lenis + GSAP ScrollTrigger strictly to the 400vh <main> container
-  // so frame 165 completes cleanly before the pastel FooterSlide rises up
+  // Sync Lenis + GSAP ScrollTrigger once all 165 WebP frames are decoded in memory
   useEffect(() => {
-    if (!scrollContainerRef.current) return;
+    if (!isReady || !scrollContainerRef.current) return;
 
     const lenis = new Lenis({
-      duration: 1.05,
+      duration: 1.0,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
@@ -85,7 +85,7 @@ export default function App() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [isReady]);
 
   const handleNavigate = useCallback((targetProgress) => {
     const container = scrollContainerRef.current;
@@ -129,6 +129,8 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[var(--color-studio)] text-[var(--color-cocoa)]">
+      <Preloader progress={loadProgress} isReady={isReady} />
+
       <Navbar
         onNavigate={handleNavigate}
         onOpenDrawer={() => setIsDrawerOpen(true)}
@@ -143,7 +145,7 @@ export default function App() {
         >
           <DonutCanvas
             framesRef={framesRef}
-            firstFrameReady={firstFrameReady}
+            firstFrameReady={isReady}
             progressRef={progressRef}
           />
         </div>

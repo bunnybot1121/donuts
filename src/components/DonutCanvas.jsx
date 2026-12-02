@@ -61,7 +61,7 @@ export function DonutCanvas({ framesRef, firstFrameReady, progressRef }) {
     let rafId = 0;
 
     const resizeCanvas = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       cssWidth = window.innerWidth;
       cssHeight = window.innerHeight;
 
@@ -72,7 +72,6 @@ export function DonutCanvas({ framesRef, firstFrameReady, progressRef }) {
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
 
       ctx.fillStyle = '#ECE4D9';
       ctx.fillRect(0, 0, cssWidth, cssHeight);

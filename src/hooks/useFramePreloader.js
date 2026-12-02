@@ -3,10 +3,12 @@ import { getFrameUrl, TOTAL_FRAMES } from '../data/donutStory';
 
 export function useFramePreloader() {
   const framesRef = useRef(new Array(TOTAL_FRAMES).fill(null));
-  const [firstFrameReady, setFirstFrameReady] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
+    let completed = 0;
 
     const decodeFrame = (index) =>
       new Promise((resolve) => {
@@ -24,52 +26,53 @@ export function useFramePreloader() {
             return;
           }
           try {
-            // Pre-resized 1440x810 WebPs (~32KB/frame): zero runtime resize needed
             framesRef.current[index] =
               typeof createImageBitmap === 'function' ? await createImageBitmap(img) : img;
           } catch {
             framesRef.current[index] = img;
           }
 
-          if (index === 0 && !cancelled) {
-            setFirstFrameReady(true);
+          completed += 1;
+          if (!cancelled) {
+            setProgress(Math.round((completed / TOTAL_FRAMES) * 100));
           }
           resolve();
         };
 
-        img.onerror = () => resolve();
+        img.onerror = () => {
+          completed += 1;
+          if (!cancelled) {
+            setProgress(Math.round((completed / TOTAL_FRAMES) * 100));
+          }
+          resolve();
+        };
       });
 
-    // Pass 1: Keyframe stride (every 4th frame) covers 0% -> 100% instantly
-    // Pass 2: Fill remaining in-between frames
-    const order = [];
-    for (let i = 0; i < TOTAL_FRAMES; i += 4) order.push(i);
-    for (let i = 1; i < TOTAL_FRAMES; i += 1) {
-      if (i % 4 !== 0) order.push(i);
-    }
-
-    const runQueue = async () => {
-      await decodeFrame(order[0]);
-      if (cancelled) return;
-
-      let cursor = 1;
-      const workerCount = 8;
+    const preloadAll = async () => {
+      let cursor = 0;
+      const workerCount = 10;
       const workers = Array.from({ length: workerCount }, async () => {
-        while (!cancelled && cursor < order.length) {
-          const idx = order[cursor];
+        while (!cancelled && cursor < TOTAL_FRAMES) {
+          const idx = cursor;
           cursor += 1;
           await decodeFrame(idx);
         }
       });
+
       await Promise.all(workers);
+      if (!cancelled) {
+        setTimeout(() => {
+          if (!cancelled) setIsReady(true);
+        }, 160);
+      }
     };
 
-    runQueue();
+    preloadAll();
 
     return () => {
       cancelled = true;
     };
   }, []);
 
-  return { framesRef, firstFrameReady };
+  return { framesRef, progress, isReady };
 }
